@@ -1,0 +1,13 @@
+{
+  "home": "工作区",
+  "welcome": "欢迎使用 {name}",
+  "settings": "设置",
+  "theme": "主题",
+  "system": "跟随系统",
+  "light": "浅色",
+  "dark": "深色",
+  "language": "语言",
+  "compact": "紧凑布局",
+  "sidebar": "切换侧栏",
+  "back": "返回"
+}

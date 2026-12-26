@@ -1,0 +1,9 @@
+# State and identity
+
+1. Before fetching, capture requestedAt from the store's monotonic revision and record its generation. Discard responses from older generations. Merge returned entities only if their local revision is ≤ requestedAt. Remove missing rows only for a complete snapshot of the same scope. Keep newer tombstones until every older request has retired and the server acknowledges deletion. A delayed fetch must never resurrect a deleted row.
+2. Allocate SendKey once per intent, persist it with pending work and reuse it on retries. RowKeys maps both SendKey and canonical entity ID to one immutable RowKey. On acknowledgement keep the pending key, merge duplicate entity rows and bind both aliases before notifying observers. Scope maps by account. Never key by list index, text, position or arrival time.
+3. A committed insertion earns one entry-motion token for that key. Consume it once. Initial hydration, scrolling, sorting, retry, theme change and redraw earn none. Respect reduced motion.
+4. Broadcast `{"reason":"reset"}` with a new revision after explicit reset. Invalidate affected projections, outstanding fetches, animation tokens and cursors even when the new collection is empty. A normal empty page never implies reset. On missed revisions request a fresh snapshot.
+5. Write mutations, mappings, tombstones and outbox in one transaction. Validate preconditions before writes, roll back together, publish once after commit. On failure retain the previous visible snapshot and retry with the same key.
+
+Regression scenarios: delay snapshot A, delete locally, deliver A. Acknowledge a retry twice, then reorder. Redraw after a theme change. Reset an empty store. Inject failure between the second write and commit. Assert identity, final state and event counts without sleeps.

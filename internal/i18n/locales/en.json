@@ -1,0 +1,13 @@
+{
+  "home": "Workspace",
+  "welcome": "Welcome to {name}",
+  "settings": "Settings",
+  "theme": "Theme",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "language": "Language",
+  "compact": "Compact density",
+  "sidebar": "Toggle sidebar",
+  "back": "Back"
+}

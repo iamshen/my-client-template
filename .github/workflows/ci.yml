@@ -1,0 +1,47 @@
+name: Native checks
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  CGO_ENABLED: '0'
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          files=$(gofmt -l .)
+          if [[ -n "$files" ]]; then echo "$files"; exit 1; fi
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test -count=1 ./...
+        env:
+          GOPROXY: 'off'
+  cross:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {os: darwin, arch: arm64}
+          - {os: linux, arch: amd64}
+          - {os: windows, arch: amd64}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          go build -o "$RUNNER_TEMP/desktop" .
+          go build -o "$RUNNER_TEMP/daemon" ./cmd/myclient-serve
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}

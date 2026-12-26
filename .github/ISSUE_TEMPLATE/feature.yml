@@ -1,0 +1,13 @@
+name: Feature request
+description: Propose a user outcome
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should users be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Platforms and acceptance scenarios
